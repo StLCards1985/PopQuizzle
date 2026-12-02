@@ -1,21 +1,23 @@
-FROM node:22-bookworm-slim AS frontend-build
+FROM node:22-bookworm-slim AS web-build
 WORKDIR /build
-COPY frontend/package.json frontend/package-lock.json ./
+COPY app/web/package.json app/web/package-lock.json ./
 RUN npm ci
-COPY frontend/index.html frontend/tsconfig.json frontend/vite.config.ts ./
-COPY frontend/src/ ./src/
+COPY app/web/index.html app/web/tsconfig.json app/web/vite.config.ts ./
+COPY app/web/src/ ./src/
+COPY app/web/public/ ./public/
 RUN npm run build
 
 FROM python:3.13-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     QUIZLY_DATABASE_URL=sqlite:////data/quizly.db \
-    QUIZLY_STATIC_DIR=/app/static
+    QUIZLY_STATIC_DIR=/app/static \
+    PYTHONPATH=/app/src
 WORKDIR /app
-COPY backend/requirements.txt ./
+COPY app/api/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
-COPY backend/main.py backend/manage.py ./
-COPY --from=frontend-build /build/dist ./static
+COPY app/api/src/ ./src/
+COPY --from=web-build /build/dist ./static
 RUN mkdir -p /data
 EXPOSE 80
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "80"]
+CMD ["uvicorn", "popquizzle.main:app", "--host", "0.0.0.0", "--port", "80"]

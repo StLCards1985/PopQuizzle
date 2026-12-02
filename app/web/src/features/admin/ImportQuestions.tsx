@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { request, type Difficulty } from "./api";
+import { request, type Difficulty } from "../../api";
 
 type PreviewRow = {
   row: number;

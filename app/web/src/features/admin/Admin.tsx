@@ -1,5 +1,5 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
-import { ApiError, DIFFICULTIES, request, type Difficulty } from "./api";
+import { ApiError, DIFFICULTIES, request, type Difficulty } from "../../api";
 import ImportQuestions from "./ImportQuestions";
 
 type AdminSession = { username: string; role: "owner" | "admin"; csrf_token: string };

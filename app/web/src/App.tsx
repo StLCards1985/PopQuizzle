@@ -1,11 +1,9 @@
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, BarChart3, Check, ChevronLeft, CircleHelp, Clock3, Moon, Plus, RotateCcw, Sparkles, Trophy, X } from "lucide-react";
-import avatarImage from "./fiery-letter-g-edit.png";
-import lightFavicon from "./favicon-light.svg";
-import darkFavicon from "./favicon-dark.svg";
-import Admin from "./Admin";
+import Admin from "./features/admin/Admin";
 import { DIFFICULTIES, request, type Difficulty } from "./api";
 
+const avatarImage = "/brand/fiery-letter-g.png";
 const QUESTION_TIME_MS = 25_000;
 
 type Question = {
@@ -78,7 +76,7 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (favicon) favicon.href = theme === "dark" ? darkFavicon : lightFavicon;
+    if (favicon) favicon.href = theme === "dark" ? "/brand/favicon-dark.svg" : "/brand/favicon-light.svg";
     else console.warn("Could not update the favicon: icon link is missing.");
     try {
       localStorage.setItem("quizly-theme", theme);

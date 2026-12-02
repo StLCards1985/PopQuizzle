@@ -36,11 +36,12 @@ class SecurityAndModerationTests(unittest.TestCase):
         cls.env.pop("QUIZLY_STATIC_DIR", None)
         for key in ("POPQUIZZLE_DATABASE_URL", "POPQUIZZLE_SECURE_COOKIES", "POPQUIZZLE_STATIC_DIR"):
             cls.env.pop(key, None)
-        cls.env["PYTHONPATH"] = os.pathsep.join(filter(None, [sysconfig.get_paths()["purelib"], cls.env.get("PYTHONPATH")]))
+        source_dir = str(Path(__file__).resolve().parent.parent / "src")
+        cls.env["PYTHONPATH"] = os.pathsep.join(filter(None, [source_dir, sysconfig.get_paths()["purelib"], cls.env.get("PYTHONPATH")]))
         cls.python = getattr(sys, "_base_executable", sys.executable)
         bootstrap = (
             "from unittest.mock import patch\n"
-            "import manage\n"
+            "from popquizzle import manage\n"
             "with patch('builtins.input', return_value='owner-test'), "
             "patch('getpass.getpass', side_effect=['Strong-owner-password-1'] * 2):\n"
             "    raise SystemExit(manage.create_owner())\n"
@@ -52,7 +53,7 @@ class SecurityAndModerationTests(unittest.TestCase):
         )
         if cli.returncode:
             raise RuntimeError(f"Owner setup failed: {cli.stderr}")
-        second = subprocess.run([cls.python, "manage.py", "create-owner"], text=True, capture_output=True, env=cls.env)
+        second = subprocess.run([cls.python, "-m", "popquizzle.manage", "create-owner"], text=True, capture_output=True, env=cls.env)
         if second.returncode == 0:
             raise RuntimeError("A second owner was allowed")
         cls.server, cls.port = cls.start_server(cls.env)
@@ -63,7 +64,7 @@ class SecurityAndModerationTests(unittest.TestCase):
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]
         server = subprocess.Popen(
-            [cls.python, "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning", "--no-access-log"],
+            [cls.python, "-m", "uvicorn", "popquizzle.main:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning", "--no-access-log"],
             env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         )
         for _ in range(100):
@@ -260,7 +261,7 @@ class SecurityAndModerationTests(unittest.TestCase):
             server.stdout.close()
 
     def test_rebranded_configuration_and_legacy_fallback(self):
-        code = "import json, main; print(json.dumps([main.DATABASE_URL, main.SECURE_COOKIES, main.static_dir]))"
+        code = "import json, popquizzle.main as main; print(json.dumps([main.DATABASE_URL, main.SECURE_COOKIES, main.static_dir]))"
         env = self.env.copy()
         env["QUIZLY_DATABASE_URL"] = "sqlite:///old.db"
         env["QUIZLY_SECURE_COOKIES"] = "false"
@@ -278,13 +279,13 @@ class SecurityAndModerationTests(unittest.TestCase):
         env = self.env.copy()
         env.pop("QUIZLY_DATABASE_URL", None)
         env.pop("POPQUIZZLE_DATABASE_URL", None)
-        backend = str(Path(__file__).resolve().parent)
-        code = "import sys; sys.path.insert(0, sys.argv[1]); import main; print(main.engine.url.database)"
+        api_source = str(Path(__file__).resolve().parent.parent / "src")
+        code = "import sys; sys.path.insert(0, sys.argv[1]); import popquizzle.main as main; print(main.engine.url.database)"
         process = subprocess.run(
-            [self.python, "-c", code, backend], cwd=self.temp.name, env=env,
+            [self.python, "-c", code, api_source], cwd=self.temp.name, env=env,
             text=True, capture_output=True, check=True,
         )
-        self.assertEqual(Path(process.stdout.strip()), Path(backend).parent / "quizly.db")
+        self.assertEqual(Path(process.stdout.strip()), Path(__file__).resolve().parents[3] / "quizly.db")
 
     def test_import_authorization_preview_and_atomic_commit(self):
         template_path = "/api/admin/import-template"

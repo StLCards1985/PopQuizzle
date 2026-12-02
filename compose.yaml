@@ -1,6 +1,6 @@
 services:
   popquizzle:
-    image: popquizzle:1.8
+    image: popquizzle:1.0
     build: .
     ports:
       - "80:80"

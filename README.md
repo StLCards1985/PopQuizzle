@@ -2,7 +2,17 @@
 
 PopQuizzle (formerly Quizly) is a responsive quiz application built with React, TypeScript, Vite, FastAPI, and SQLite.
 
+**Current release: 1.0**
+
 See [CHANGELOG.md](CHANGELOG.md) for the project's history.
+
+## Architecture
+
+- [Application architecture](docs/architecture/application-architecture.md) ([SVG diagram](docs/architecture/application-architecture.svg))
+- [HTTP and HTTPS architecture](docs/architecture/http-https-architecture.md) ([SVG diagram](docs/architecture/http-https-architecture.svg))
+- [Deployment notes](docs/deployment/README.md)
+- [Product notes](docs/product/README.md)
+- [Original product prompt](docs/product/original-product-prompt.txt)
 
 ## License
 
@@ -10,49 +20,50 @@ PopQuizzle is licensed under the [MIT License](LICENSE). Third-party dependencie
 
 ## Before publishing
 
-The `.gitignore` excludes local databases, configuration secrets, dependencies, and image archives. Review `git status --short` and staged changes with `git diff --cached` before committing; ignore rules do not protect files already tracked or deliberately force-added. Review any custom database paths and backup files as well. Git commit author names and email addresses are public in a public repository; configure the identity you want to publish before committing. The license includes the copyright holder's name.
+The `.gitignore` excludes local databases, configuration secrets, dependencies, and image archives. QNAP image archives are kept under `release-assets/qnap/` and are not included in Git. Review `git status --short` and staged changes with `git diff --cached` before committing; ignore rules do not protect files already tracked or deliberately force-added. Review any custom database paths and backup files as well. Git commit author names and email addresses are public in a public repository; configure the identity you want to publish before committing. The license includes the copyright holder's name.
 
 ## Run locally
 
 The commands below assume Windows PowerShell, Python 3.13, Node.js 22, and that your current directory is the parent of the project folder. If your clone has a different name, replace `PopQuizzle App` with that folder name.
 
-### Backend
+### API service
 
 ```powershell
-cd "PopQuizzle App\backend"
+cd "PopQuizzle App\app\api"
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 $env:POPQUIZZLE_SECURE_COOKIES = "false" # local HTTP development only
-python -m uvicorn main:app --reload
+python -m uvicorn popquizzle.main:app --app-dir src --reload
 ```
 
 The API runs at `http://localhost:8000`.
 
-### Frontend
+### Web app
 
 In a second terminal:
 
 ```powershell
-cd "PopQuizzle App\frontend"
+cd "PopQuizzle App\app\web"
 npm ci
 npm run dev
 ```
 
 Open `http://localhost:5173`.
 
-By default, the backend creates and seeds `quizly.db` in the PopQuizzle App folder on first startup, regardless of the backend's working directory. The filename is retained from Quizly so existing data remains available. Vite proxies `/api`, `/docs`, `/redoc`, and `/openapi.json` to the backend, so use the app and docs through `http://localhost:5173`. Restart Vite after changing its proxy configuration. Local HTTP development requires `POPQUIZZLE_SECURE_COOKIES=false` in the backend process; never use this setting on an exposed deployment.
+By default, the API creates and seeds `quizly.db` in the PopQuizzle App folder on first startup, regardless of the API process's working directory. The filename is retained from Quizly so existing data remains available. Vite proxies `/api`, `/docs`, `/redoc`, and `/openapi.json` to the API service, so use the app and docs through `http://localhost:5173`. Restart Vite after changing its proxy configuration. Local HTTP development requires `POPQUIZZLE_SECURE_COOKIES=false` in the API process; never use this setting on an exposed deployment.
 
 ### Tests and build
 
-With the backend virtual environment active, run `python -m unittest test_security -v` from the backend directory. The tests use a temporary database. From the frontend directory, run `npm run build` to type-check and build the frontend.
+With the API virtual environment active, run `python -m unittest discover -s tests -v` from `app\api`. The tests use a temporary database. From `app\web`, run `npm run build` to type-check and build the web app.
 
 ### Create the first owner
 
-From the backend directory, with its virtual environment active and the **same database URL used by the server**, run:
+From `app\api`, with its virtual environment active and the **same database URL used by the server**, run:
 
 ```powershell
-python manage.py create-owner
+$env:PYTHONPATH = "$PWD\src"
+python -m popquizzle.manage create-owner
 ```
 
 Enter the username and password interactively; the password is not entered on the command line. The username must contain 3–32 letters, numbers, dots, underscores or hyphens; passwords must be 12–128 characters. Only one owner can be created; keep those credentials safe. This command initializes the database if needed. No owner is created automatically, and there is no public account setup endpoint.
@@ -79,7 +90,7 @@ Select the `.xlsx` file and choose **Preview workbook**. Correct any row errors 
 
 #### Prepared question packs
 
-The [Question Packs](Question%20Packs/) folder contains original packs of 500 questions each for [Easy](Question%20Packs/PopQuizzle%20Questions%20-%20Easy.xlsx), [Moderate](Question%20Packs/PopQuizzle%20Questions%20-%20Moderate.xlsx), and [Hard](Question%20Packs/PopQuizzle%20Questions%20-%20Hard.xlsx), plus additional packs of 1,000 questions each for [Easy](Question%20Packs/PopQuizzle%20Additional%20Questions%20-%20Easy.xlsx), [Moderate](Question%20Packs/PopQuizzle%20Additional%20Questions%20-%20Moderate.xlsx), and [Hard](Question%20Packs/PopQuizzle%20Additional%20Questions%20-%20Hard.xlsx). The packs use CC0 material from [open-quiz-bank](https://github.com/tamino-martinius/node-open-quiz-bank) and, for the additional packs, [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access). Each workbook includes source references and difficulty notes. The packs were validated against the importer, not individually fact-checked; review answers and difficulty before importing. The additional packs were checked against the original packs, but reworded duplicates may remain and the app database was not checked.
+The [question-packs](question-packs/) folder contains original packs of 500 questions each for [Easy](question-packs/PopQuizzle%20Questions%20-%20Easy.xlsx), [Moderate](question-packs/PopQuizzle%20Questions%20-%20Moderate.xlsx), and [Hard](question-packs/PopQuizzle%20Questions%20-%20Hard.xlsx), plus additional packs of 1,000 questions each for [Easy](question-packs/PopQuizzle%20Additional%20Questions%20-%20Easy.xlsx), [Moderate](question-packs/PopQuizzle%20Additional%20Questions%20-%20Moderate.xlsx), and [Hard](question-packs/PopQuizzle%20Additional%20Questions%20-%20Hard.xlsx). The packs use CC0 material from [open-quiz-bank](https://github.com/tamino-martinius/node-open-quiz-bank) and, for the additional packs, [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access). Each workbook includes source references and difficulty notes. The packs were validated against the importer, not individually fact-checked; review answers and difficulty before importing. The additional packs were checked against the original packs, but reworded duplicates may remain and the app database was not checked.
 
 These are separate files, not preloaded into the image or database. Keep them on the computer used to access PopQuizzle, then sign in as an owner or administrator and preview and import each file separately. Imports are immediately approved and do not detect duplicates against existing questions or prior imports. Renaming a pack does not require reimporting it.
 
@@ -91,7 +102,7 @@ Use the **Dark mode** button in the header to switch between light and dark them
 
 ### Configuration compatibility
 
-The backend accepts `POPQUIZZLE_DATABASE_URL`, `POPQUIZZLE_SECURE_COOKIES`, and `POPQUIZZLE_STATIC_DIR`. The former `QUIZLY_DATABASE_URL`, `QUIZLY_SECURE_COOKIES`, and `QUIZLY_STATIC_DIR` names still work; when both names are set, the `POPQUIZZLE_` value takes precedence. An explicitly configured relative database URL is still relative to the process's working directory. The existing database filename, session cookie, and browser theme key retain their old names so the rename does not discard data or preferences.
+The API service accepts `POPQUIZZLE_DATABASE_URL`, `POPQUIZZLE_SECURE_COOKIES`, and `POPQUIZZLE_STATIC_DIR`. The former `QUIZLY_DATABASE_URL`, `QUIZLY_SECURE_COOKIES`, and `QUIZLY_STATIC_DIR` names still work; when both names are set, the `POPQUIZZLE_` value takes precedence. An explicitly configured relative database URL is still relative to the process's working directory. The existing database filename, session cookie, and browser theme key retain their old names so the rename does not discard data or preferences.
 
 ## Run with Docker
 
@@ -109,7 +120,7 @@ Create the owner against the running container's persistent database:
 docker compose exec -it popquizzle python manage.py create-owner
 ```
 
-For QNAP Container Station, open an interactive terminal in the running PopQuizzle container and run `python manage.py create-owner`, or use the Compose command above on the host. Do not put credentials in the Compose file, environment variables, or shell history.
+For QNAP Container Station, open an interactive terminal in the running PopQuizzle container and run `python -m popquizzle.manage create-owner`, or use the Compose command above on the host. Do not put credentials in the Compose file, environment variables, or shell history.
 
 For local-only testing without an HTTPS proxy, explicitly set `POPQUIZZLE_SECURE_COOKIES: "false"` in the Compose service's `environment`, recreate the container, and access `http://localhost`. This disables secure cookies and must not be used on an exposed network.
 
@@ -119,13 +130,14 @@ To transfer a built image without building on the target device:
 
 ```powershell
 docker compose build
-docker save --output popquizzle-image-1.8.tar popquizzle:1.8
+New-Item -ItemType Directory -Force release-assets\qnap | Out-Null
+docker save --output release-assets\qnap\popquizzle-image-1.0.tar popquizzle:1.0
 ```
 
-Copy `popquizzle-image-1.8.tar` and `compose.yaml` to the target device, then run:
+Copy `release-assets\qnap\popquizzle-image-1.0.tar` and `compose.yaml` to the target device, then run:
 
 ```powershell
-docker load --input popquizzle-image-1.8.tar
+docker load --input release-assets\qnap\popquizzle-image-1.0.tar
 docker compose up -d --no-build
 ```
 
@@ -133,13 +145,13 @@ The target device needs Docker and Compose, a free port 80, and an image compati
 
 ### QNAP Container Station
 
-For an x86-64 QNAP such as the TVS-h874, the separately distributed `popquizzle-qnap-1.8.tar` is a Linux/amd64 image in the traditional Docker archive layout. It includes the 25-second timer. The exported archive was loaded and tested locally, including an isolated 1.7-to-1.8 database upgrade; import on QNAP itself has not been verified. Image archives are not included in the Git repository; use an existing copy, obtain one separately if provided, or build from source on a compatible target with `docker compose up -d --build`. Question packs are separate and are not preloaded.
+For an x86-64 QNAP such as the TVS-h874, the separately distributed `popquizzle-qnap-1.0.tar` is a Linux/amd64 image in the traditional Docker archive layout. It includes the 25-second timer. Its image payload is unchanged from the locally tested release image; the archive tag has been updated to 1.0. An isolated upgrade from 0.9 to 1.0 was tested before renumbering. QNAP import has not been verified. Image archives are not included in the Git repository; use an existing copy, obtain one separately if provided, or build from source on a compatible target with `docker compose up -d --build`. Historical QNAP archives 0.2–0.7 were previously removed and are not available; the retained `quizly-image-0.1.tar` is the original Quizly build and lacks the later admin and moderation features. Question packs are separate and are not preloaded.
 
 #### Upgrade an existing Quizly or PopQuizzle installation
 
 1. Back up the existing database and identify the **actual** volume or bind mount used at `/data`. In Dockhand or Container Station, inspect the existing container's mounts. From a host terminal, `docker inspect <old-container-name> --format '{{range .Mounts}}{{println .Name .Source .Destination}}{{end}}'` also lists them. Record the Docker volume name or the NAS directory mapped to `/data`.
-2. If using the separately obtained archive, import `popquizzle-qnap-1.8.tar` under **Images** in Container Station, tagged `popquizzle:1.8`; wait for the import task to finish. Alternatively, build the image from the source with `docker compose build` on a compatible host.
-3. Use the updated `compose.qnap.yaml` in the existing Dockhand stack or Compose application, preserving any custom ports, environment, mounts, and healthcheck. Recreate the service using the new image; stop the old container before starting the replacement to avoid a port conflict. For a Quizly-era installation, the service is now named `popquizzle`. Remove the old container only after verifying the upgrade; never delete its data volume.
+2. If using the separately obtained archive, import `popquizzle-qnap-1.0.tar` under **Images** in Container Station, tagged `popquizzle:1.0`; wait for the import task to finish. Alternatively, build the image from the source with `docker compose build` on a compatible host.
+3. Use the updated [QNAP Compose file](deploy/qnap/compose.qnap.yaml) in the existing Dockhand stack or Compose application, preserving any custom ports, environment, mounts, and healthcheck. Recreate the service using the new image; stop the old container before starting the replacement to avoid a port conflict. For a Quizly-era installation, the service is now named `popquizzle`. Remove the old container only after verifying the upgrade; never delete its data volume.
 4. Ensure the new container mounts the **same actual** data storage at `/data`. The `quizly-data` key is intentionally unchanged, but changing the stack/project name creates a different default Docker volume. To use an existing named volume regardless of project name, replace the bottom volume declaration with the following and use the exact name recorded in step 1:
 
    ```yaml
@@ -153,4 +165,4 @@ For an x86-64 QNAP such as the TVS-h874, the separately distributed `popquizzle-
 5. Keep the existing host port and HTTPS reverse-proxy settings. If the proxy targets the old container or service name rather than a host port, update its upstream to `popquizzle`. If a healthcheck was configured under the old service, carry it over to the new service; `/api/health` and the container's port 80 are unchanged.
 6. Start the new service, refresh the browser, and verify existing questions, history, administrator login, and the 25-second quiz timer before removing the old container. Do **not** create a new owner or reimport question packs when reusing the existing database.
 
-For a new installation, deploy `compose.qnap.yaml`, configure HTTPS, and create the first owner as described above. To use the optional question packs, review and import each workbook from the Admin screen.
+For a new installation, deploy [deploy/qnap/compose.qnap.yaml](deploy/qnap/compose.qnap.yaml), configure HTTPS, and create the first owner as described above. To use the optional question packs, review and import each workbook from the Admin screen.

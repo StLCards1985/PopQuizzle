@@ -5,7 +5,7 @@ import sys
 from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
 
-from main import AdminRecord, Credentials, SessionLocal, hash_password, initialize_database
+from .main import AdminRecord, Credentials, SessionLocal, hash_password, initialize_database
 
 
 def create_owner() -> int:

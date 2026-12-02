@@ -70,11 +70,11 @@
   <text x="100" y="676" class="small">Theme, G avatar, P favicon</text>
   <rect x="440" y="560" width="250" height="125" rx="13" class="http-node"/>
   <text x="460" y="597" class="heading">Vite :5173</text>
-  <text x="460" y="626" class="body">Frontend + proxy</text>
+  <text x="460" y="626" class="body">Web app + proxy</text>
   <text x="460" y="653" class="small">/api and docs routes</text>
   <rect x="820" y="560" width="260" height="125" rx="13" class="http-node"/>
   <text x="840" y="597" class="heading">FastAPI :8000</text>
-  <text x="840" y="626" class="body">Backend service</text>
+  <text x="840" y="626" class="body">API service</text>
   <text x="840" y="653" class="small">Local HTTP; random quiz: max 15</text>
   <rect x="1230" y="560" width="270" height="125" rx="13" class="storage"/>
   <text x="1250" y="597" class="heading">SQLite</text>
@@ -102,5 +102,5 @@
   <text x="580" y="891" class="heading">Google Fonts and jsDelivr</text>
   <text x="580" y="920" class="body">Font styles and files; Swagger UI / ReDoc assets when documentation is opened</text>
   <text x="60" y="1040" class="body"><tspan class="green-text">Green = HTTPS</tspan><tspan>   |   </tspan><tspan class="orange-text">Orange = HTTP</tspan><tspan>   |   </tspan><tspan class="gray-text">Dashed gray = local filesystem, not HTTP</tspan></text>
-  <text x="60" y="1073" class="small">QNAP 1.8 includes the 25-second timer. Quiz responses are not cached; smaller pools yield fewer questions.</text>
+  <text x="60" y="1073" class="small">Release 1.0 includes the 25-second timer. Quiz responses are not cached; smaller pools yield fewer questions.</text>
 </svg>
