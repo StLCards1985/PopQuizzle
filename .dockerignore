@@ -1,0 +1,16 @@
+*
+!Dockerfile
+!frontend/
+frontend/*
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/index.html
+!frontend/src/
+!frontend/src/**
+!backend/
+backend/*
+!backend/main.py
+!backend/manage.py
+!backend/requirements.txt

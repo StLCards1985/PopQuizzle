@@ -1,0 +1,91 @@
+Primary User Story
+As a user wanting to test my knowledge on various topics
+I want to access an interactive quiz application
+So that I can assess my understanding and learn new information in an engaging way
+
+Acceptance Criteria
+
+Core Functionality
+Given I am a new user visiting the application
+When I access the homepage
+Then I should see a clean, intuitive interface with options to start a quiz
+Given I want to take a quiz When I click "Start Quiz"
+Then I should be presented with multiple-choice questions one at a time
+Given I am answering questions
+When I select an answer and submit
+Then I should receive immediate feedback (correct/incorrect) and see the next question
+Given I complete all questions in a quiz
+When the quiz ends
+Then I should see my final score and a summary of my performance
+
+User Experience Requirements
+Questions should be clearly displayed with readable formatting
+Answer choices should be easy to select (radio buttons or clickable cards)
+Progress indicator showing current question number and total questions
+Responsive design that works on desktop and mobile devices
+Loading states for when questions are being fetched
+
+Technical Requirements
+Frontend (React)
+Component Structure: Separate components for Quiz, Question, Answer Options, Score Display
+State Management: Track current question, user answers, score, quiz progress
+API Integration: Fetch questions from backend, submit answers
+Routing: Basic navigation between start screen, quiz, and results
+Styling: Clean, modern UI using CSS modules or styled-components
+
+Backend (FastAPI)
+
+Endpoints Needed:
+GET /api/questions - Retrieve quiz questions
+POST /api/quiz/submit - Submit quiz answers and get score
+GET /api/quiz/{quiz_id} - Get specific quiz data
+
+Data Models: Question model with id, text, options, correct_answer
+Database: Simple storage for questions (SQLite for development)
+CORS Configuration: Enable frontend-backend communication
+Validation: Input validation for submitted answers
+
+Additional User Stories
+Quiz Variety
+As a user 
+I want to choose from different quiz categories or topics
+So that I can focus on subjects that interest me most
+Performance Tracking
+As a user
+I want to see my quiz history and scores
+So that I can track my improvement over time
+
+Question Management (Admin)
+As an administrator
+I want to add, edit, and delete quiz questions
+So that I can maintain and update the question database
+
+Technical Architecture
+Frontend Stack
+React
+FastAPI with Python
+Pydantic for data validation
+SQLite database (development)
+
+API Design 
+/api/ 
+|-- questions/				# Question management
+|   |__ GET /				# Get all questions or filtered
+|   |__ POST /				# Create new question (admin)
+|   |-- /{id}/				# Individual question operations
+|-- quiz/
+|   |-- POST /start			# Start new quiz session
+|   |-- POST /submit			# Submit answers
+|   |-- GET /results/{session_id) 	# Get quiz results
+|-- categories/				# Quiz categories
+    |-- GET /				# List available categories
+
+Definition of Done
+User can start quiz and answer questions
+Questions are fetched from FastAPI backend
+Immediate feedback is provided for each answer
+Final score is calculated and displayed
+Application is responsive on mobile and desktop
+Basic error handling for network issues
+Code is well-documented and follows best practices
+Application can be run locally with clear setup instructions

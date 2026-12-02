@@ -1,0 +1,12 @@
+services:
+  popquizzle:
+    image: popquizzle:1.8
+    build: .
+    ports:
+      - "80:80"
+    volumes:
+      - quizly-data:/data
+    restart: unless-stopped
+
+volumes:
+  quizly-data:

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1130" viewBox="0 0 1600 1130" role="img" aria-labelledby="title description">
+  <title id="title">PopQuizzle HTTP and HTTPS architecture</title>
+  <desc id="description">Production uses HTTPS from the browser to a separately configured reverse proxy, HTTP from the proxy to the PopQuizzle container, and local SQLite storage. The browser saves the selected theme and uses the bundled G avatar and P favicon. Development uses HTTP through the Vite proxy to FastAPI. Browser fonts and documentation assets use HTTPS.</desc>
+  <defs>
+    <marker id="green-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#187546"/></marker>
+    <marker id="orange-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#b35022"/></marker>
+    <marker id="gray-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#62717e"/></marker>
+    <style>
+      text { font-family: Arial, sans-serif; fill: #26313a; }
+      .title { font-size: 34px; font-weight: 700; }
+      .section { font-size: 23px; font-weight: 700; }
+      .heading { font-size: 20px; font-weight: 700; }
+      .body { font-size: 17px; }
+      .small { font-size: 15px; fill: #53636e; }
+      .protocol { font-size: 16px; font-weight: 700; }
+      .green-text { fill: #187546; }
+      .orange-text { fill: #a64a1d; }
+      .gray-text { fill: #53636e; }
+      .panel { fill: #f9fbfc; stroke: #d7dfe4; stroke-width: 2; }
+      .node { fill: #ffffff; stroke: #9cabb6; stroke-width: 2; }
+      .proxy { fill: #eaf8ef; stroke: #238856; stroke-width: 2; }
+      .http-node { fill: #fff2e9; stroke: #d17a4f; stroke-width: 2; }
+      .storage { fill: #f0f3f5; stroke: #8998a2; stroke-width: 2; }
+      .https { fill: none; stroke: #187546; stroke-width: 3; marker-start: url(#green-arrow); marker-end: url(#green-arrow); }
+      .http { fill: none; stroke: #b35022; stroke-width: 3; marker-start: url(#orange-arrow); marker-end: url(#orange-arrow); }
+      .local { fill: none; stroke: #62717e; stroke-width: 3; stroke-dasharray: 6 5; marker-start: url(#gray-arrow); marker-end: url(#gray-arrow); }
+    </style>
+  </defs>
+  <rect width="1600" height="1130" fill="#ffffff"/>
+  <text x="60" y="57" class="title">PopQuizzle HTTP and HTTPS architecture</text>
+  <text x="60" y="90" class="body">Network paths, trust boundaries, and local database access</text>
+
+  <rect x="55" y="125" width="1490" height="320" rx="18" class="panel"/>
+  <text x="80" y="165" class="section">Deployment: browser to HTTPS reverse proxy</text>
+  <rect x="80" y="220" width="240" height="125" rx="13" class="node"/>
+  <text x="100" y="257" class="heading">Browser</text>
+  <text x="100" y="286" class="body">UI, admin, 25s timer</text>
+  <text x="100" y="313" class="small">Local XLSX; same origin</text>
+  <text x="100" y="336" class="small">Theme, G avatar, P favicon</text>
+  <rect x="440" y="220" width="250" height="125" rx="13" class="proxy"/>
+  <text x="460" y="257" class="heading">Reverse proxy</text>
+  <text x="460" y="286" class="body">HTTPS termination</text>
+  <text x="460" y="313" class="small">Configured separately</text>
+  <rect x="820" y="220" width="260" height="125" rx="13" class="http-node"/>
+  <text x="840" y="257" class="heading">PopQuizzle container</text>
+  <text x="840" y="286" class="body">Static UI + FastAPI</text>
+  <text x="840" y="313" class="small">HTTP :80; random quiz: max 15</text>
+  <rect x="1230" y="220" width="270" height="125" rx="13" class="storage"/>
+  <text x="1250" y="257" class="heading">/data/quizly.db</text>
+  <text x="1250" y="286" class="body">Docker volume or</text>
+  <text x="1250" y="313" class="body">host directory</text>
+  <path d="M 330 282 H 430" class="https"/>
+  <text x="380" y="249" text-anchor="middle" class="protocol green-text">HTTPS</text>
+  <text x="380" y="268" text-anchor="middle" class="small">UI, API, XLSX</text>
+  <path d="M 700 282 H 810" class="http"/>
+  <text x="755" y="249" text-anchor="middle" class="protocol orange-text">HTTP</text>
+  <text x="755" y="268" text-anchor="middle" class="small">private upstream</text>
+  <path d="M 1090 282 H 1220" class="local"/>
+  <text x="1155" y="249" text-anchor="middle" class="protocol gray-text">LOCAL</text>
+  <text x="1155" y="268" text-anchor="middle" class="small">filesystem</text>
+  <text x="80" y="391" class="body">Proxy preserves Host and forwards all paths. Compose publishes port 80 by default; restrict direct container access.</text>
+  <text x="80" y="418" class="small">Secure cookies require HTTPS; admin changes need CSRF and matching Origin. Allow 5 MiB uploads; packs are separate.</text>
+
+  <rect x="55" y="470" width="1490" height="300" rx="18" class="panel"/>
+  <text x="80" y="510" class="section">Local development: same-origin Vite proxy</text>
+  <rect x="80" y="560" width="240" height="125" rx="13" class="node"/>
+  <text x="100" y="597" class="heading">Browser</text>
+  <text x="100" y="626" class="body">localhost:5173</text>
+  <text x="100" y="653" class="small">UI, API, 25s timer</text>
+  <text x="100" y="676" class="small">Theme, G avatar, P favicon</text>
+  <rect x="440" y="560" width="250" height="125" rx="13" class="http-node"/>
+  <text x="460" y="597" class="heading">Vite :5173</text>
+  <text x="460" y="626" class="body">Frontend + proxy</text>
+  <text x="460" y="653" class="small">/api and docs routes</text>
+  <rect x="820" y="560" width="260" height="125" rx="13" class="http-node"/>
+  <text x="840" y="597" class="heading">FastAPI :8000</text>
+  <text x="840" y="626" class="body">Backend service</text>
+  <text x="840" y="653" class="small">Local HTTP; random quiz: max 15</text>
+  <rect x="1230" y="560" width="270" height="125" rx="13" class="storage"/>
+  <text x="1250" y="597" class="heading">SQLite</text>
+  <text x="1250" y="626" class="body">Local filesystem</text>
+  <text x="1250" y="653" class="small">Default: project / quizly.db</text>
+  <path d="M 330 622 H 430" class="http"/>
+  <text x="380" y="589" text-anchor="middle" class="protocol orange-text">HTTP</text>
+  <text x="380" y="608" text-anchor="middle" class="small">same origin</text>
+  <path d="M 700 622 H 810" class="http"/>
+  <text x="755" y="589" text-anchor="middle" class="protocol orange-text">HTTP</text>
+  <text x="755" y="608" text-anchor="middle" class="small">Vite proxy</text>
+  <path d="M 1090 622 H 1220" class="local"/>
+  <text x="1155" y="589" text-anchor="middle" class="protocol gray-text">LOCAL</text>
+  <text x="1155" y="608" text-anchor="middle" class="small">filesystem</text>
+  <text x="80" y="732" class="body">Local HTTP admin testing requires POPQUIZZLE_SECURE_COOKIES=false; never use it on an exposed deployment.</text>
+
+  <rect x="55" y="795" width="1490" height="195" rx="18" class="panel"/>
+  <text x="80" y="835" class="section">External browser resources</text>
+  <rect x="80" y="855" width="300" height="100" rx="13" class="node"/>
+  <text x="100" y="891" class="heading">Browser (either setup)</text>
+  <text x="100" y="920" class="body">Loads external assets</text>
+  <path d="M 390 905 H 550" class="https"/>
+  <text x="470" y="892" text-anchor="middle" class="protocol green-text">HTTPS</text>
+  <rect x="560" y="855" width="940" height="100" rx="13" class="proxy"/>
+  <text x="580" y="891" class="heading">Google Fonts and jsDelivr</text>
+  <text x="580" y="920" class="body">Font styles and files; Swagger UI / ReDoc assets when documentation is opened</text>
+  <text x="60" y="1040" class="body"><tspan class="green-text">Green = HTTPS</tspan><tspan>   |   </tspan><tspan class="orange-text">Orange = HTTP</tspan><tspan>   |   </tspan><tspan class="gray-text">Dashed gray = local filesystem, not HTTP</tspan></text>
+  <text x="60" y="1073" class="small">QNAP 1.8 includes the 25-second timer. Quiz responses are not cached; smaller pools yield fewer questions.</text>
+</svg>
