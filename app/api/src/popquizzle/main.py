@@ -25,9 +25,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 from starlette.concurrency import run_in_threadpool
 
-PROJECT_ROOT = Path(__file__).resolve().parents[4]
 DATABASE_URL = os.environ.get("POPQUIZZLE_DATABASE_URL", os.environ.get("QUIZLY_DATABASE_URL"))
 if DATABASE_URL is None:
+    PROJECT_ROOT = Path(__file__).resolve().parents[4]
     DATABASE_URL = URL.create("sqlite", database=str(PROJECT_ROOT / "quizly.db"))
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
