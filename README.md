@@ -1,6 +1,6 @@
 # PopQuizzle
 
-PopQuizzle (formerly Quizly) is a responsive quiz application built with React, TypeScript, Vite, FastAPI, and SQLite.
+PopQuizzle is a responsive quiz application built with React, TypeScript, Vite, FastAPI, and SQLite.
 
 **Current release: 1.0**
 
@@ -51,7 +51,7 @@ npm run dev
 
 Open `http://localhost:5173`.
 
-By default, the API creates and seeds `quizly.db` in the PopQuizzle App folder on first startup, regardless of the API process's working directory. The filename is retained from Quizly so existing data remains available. Vite proxies `/api`, `/docs`, `/redoc`, and `/openapi.json` to the API service, so use the app and docs through `http://localhost:5173`. Restart Vite after changing its proxy configuration. Local HTTP development requires `POPQUIZZLE_SECURE_COOKIES=false` in the API process; never use this setting on an exposed deployment.
+By default, the API creates and seeds `quizly.db` in the PopQuizzle App folder on first startup, regardless of the API process's working directory. This filename is preserved so existing data remains available. Vite proxies `/api`, `/docs`, `/redoc`, and `/openapi.json` to the API service, so use the app and docs through `http://localhost:5173`. Restart Vite after changing its proxy configuration. Local HTTP development requires `POPQUIZZLE_SECURE_COOKIES=false` in the API process; never use this setting on an exposed deployment.
 
 ### Tests and build
 
@@ -153,13 +153,13 @@ The target device needs Docker and Compose, a free port 80, and an image compati
 
 ### QNAP Container Station
 
-Use the [QNAP Compose file](deploy/qnap/compose.qnap.yaml), which references `ghcr.io/stlcards1985/popquizzle:latest`. Container Station or Docker selects the `linux/amd64` or `linux/arm64` image matching the NAS. The TVS-h874 uses `linux/amd64`. The GHCR package must be public for unauthenticated pulls; if it is private, configure registry credentials with a `read:packages` token. The older `popquizzle-qnap-1.0.tar` in `release-assets/qnap/` is an amd64-only archive, not the multi-platform image. The retained `quizly-image-0.1.tar` is the original Quizly build and lacks later admin and moderation features. Question packs are separate and are not preloaded.
+Use the [QNAP Compose file](deploy/qnap/compose.qnap.yaml), which references `ghcr.io/stlcards1985/popquizzle:latest`. Container Station or Docker selects the `linux/amd64` or `linux/arm64` image matching the NAS. The TVS-h874 uses `linux/amd64`. The GHCR package must be public for unauthenticated pulls; if it is private, configure registry credentials with a `read:packages` token. The older `popquizzle-qnap-1.0.tar` in `release-assets/qnap/` is an amd64-only archive, not the multi-platform image. The retained `quizly-image-0.1.tar` is an early build and lacks later admin and moderation features. Question packs are separate and are not preloaded.
 
-#### Upgrade an existing Quizly or PopQuizzle installation
+#### Upgrade an existing installation
 
 1. Back up the existing database and identify the **actual** volume or bind mount used at `/data`. In Dockhand or Container Station, inspect the existing container's mounts. From a host terminal, `docker inspect <old-container-name> --format '{{range .Mounts}}{{println .Name .Source .Destination}}{{end}}'` also lists them. Record the Docker volume name or the NAS directory mapped to `/data`.
 2. Pull `ghcr.io/stlcards1985/popquizzle:latest` from the registry in Container Station, or use the Compose file to have Docker pull it. Only use the old tar archive on an amd64 NAS that cannot access GHCR.
-3. Use the updated [QNAP Compose file](deploy/qnap/compose.qnap.yaml) in the existing Dockhand stack or Compose application, preserving any custom ports, environment, mounts, and healthcheck. Recreate the service using the new image; stop the old container before starting the replacement to avoid a port conflict. For a Quizly-era installation, the service is now named `popquizzle`. Remove the old container only after verifying the upgrade; never delete its data volume.
+3. Use the updated [QNAP Compose file](deploy/qnap/compose.qnap.yaml) in the existing Dockhand stack or Compose application, preserving any custom ports, environment, mounts, and healthcheck. Recreate the service using the new image; stop the old container before starting the replacement to avoid a port conflict. The service is named `popquizzle`. Remove the old container only after verifying the upgrade; never delete its data volume.
 4. Ensure the new container mounts the **same actual** data storage at `/data`. The `quizly-data` key is intentionally unchanged, but changing the stack/project name creates a different default Docker volume. To use an existing named volume regardless of project name, replace the bottom volume declaration with the following and use the exact name recorded in step 1:
 
    ```yaml

@@ -19,7 +19,7 @@ This history is reconstructed from the project conversation, using local dates. 
 ## 0.9 — 2026-11-24 — Local storage and theme polish
 
 - Made the default local `quizly.db` path the project folder, independent of the backend's working directory. Explicit database URLs and the existing QNAP `/data/quizly.db` configuration are unchanged.
-- Removed the older Quizly QNAP image archives from the project folder; the PopQuizzle 0.8 QNAP archive remains.
+- Removed older QNAP image archives from the project folder; the PopQuizzle 0.8 QNAP archive remains.
 - Recolored the G avatar in light mode to complement the warm theme, while keeping its dark-mode appearance unchanged.
 - Added a prominent P favicon that follows the selected light or dark app theme.
 - Updated the architecture documents and diagrams, README, and Compose image tags.
@@ -28,7 +28,7 @@ This history is reconstructed from the project conversation, using local dates. 
 
 ## 0.8 — 2026-11-24 — PopQuizzle rename
 
-- Renamed the app from Quizly to PopQuizzle across the interface, API documentation, question packs, diagrams, and deployment documentation. Retained the custom G avatar.
+- Established PopQuizzle as the app's name across the interface, API documentation, question packs, diagrams, and deployment documentation. Retained the custom G avatar.
 - Added `POPQUIZZLE_*` configuration names with `QUIZLY_*` fallbacks; retained the existing database filename, session cookie, theme key, and Compose volume key for compatibility.
 - Renamed the Compose service to `popquizzle` and the image to `popquizzle:0.8`. Existing deployments must retain the actual data volume or bind mount and stop the old service before starting the new one.
 - Renumbered the previous QNAP image archive and Docker tag to `popquizzle-qnap-0.8.tar` and `popquizzle:0.8`. Its image payload is unchanged; QNAP import has not been verified.
