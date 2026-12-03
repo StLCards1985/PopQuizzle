@@ -62,6 +62,7 @@ flowchart LR
 - **Administration:** The first owner is created interactively by a local command. The owner can create administrators. Admin access to question management and API documentation requires a server-side session; authenticated changes also require a CSRF token and same-origin request.
 - **Appearance:** The browser stores the selected theme under the legacy `quizly-theme` key. A light-only filter recolors the existing G avatar, while dark mode retains the original image. The P favicon switches with the app theme using bundled SVG assets.
 - **Storage:** SQLite holds questions, results, administrator accounts, and sessions. By default, local development uses `quizly.db` in the project folder regardless of the working directory. Startup migrates existing questions to approved when adding the status column and to Easy when adding difficulty. Older results have no recorded difficulty. Container deployments keep the existing `/data/quizly.db` path and `quizly-data` volume key to support upgrades; retaining the same actual volume or bind mount is essential.
+- **Container distribution:** The GitHub Actions workflow publishes `ghcr.io/stlcards1985/popquizzle:latest` for `linux/amd64` and `linux/arm64`. Docker selects the matching platform image when pulling the manifest.
 
 The current 1.0 release includes the 25-second timer. The previous 0.9 release retains the earlier 15-second timer.
 

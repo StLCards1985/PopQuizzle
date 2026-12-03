@@ -106,18 +106,26 @@ The API service accepts `POPQUIZZLE_DATABASE_URL`, `POPQUIZZLE_SECURE_COOKIES`, 
 
 ## Run with Docker
 
-Install Docker with the Compose plugin, copy the app folder to the device, and run from that folder:
+The GitHub Actions workflow publishes [`ghcr.io/stlcards1985/popquizzle:latest`](https://github.com/users/StLCards1985/packages/container/package/popquizzle) for `linux/amd64` and `linux/arm64`. The registry reference is lowercase as required by Docker image naming, while the GitHub account and product retain their capitalization. This is a multi-platform image index: Docker selects the matching image for the host, rather than one binary image running on every CPU. The TVS-h874 uses `linux/amd64`.
+
+After the workflow has published the package, make it public from the package's **Package settings** if you want anonymous pulls. Otherwise, each user or NAS must authenticate to GHCR with a token that has `read:packages`.
+
+Install Docker with the Compose plugin, copy the app folder to the device, and run from that folder to use the published image:
 
 ```powershell
-docker compose up -d --build
+docker pull ghcr.io/stlcards1985/popquizzle:latest
+docker compose pull
+docker compose up -d --no-build
 ```
+
+The Compose file references the GHCR image. To build from source instead, run `docker compose up -d --build`.
 
 The container listens on HTTP port 80; Compose publishes it on host port 80. **This is not HTTPS.** Secure cookies are enabled by default, so administrator login will not work over plain HTTP. For deployment, put the app behind an HTTPS reverse proxy with a valid certificate and access the app, API, and docs through the same HTTPS origin. Configure the proxy to preserve the original `Host` header and forward all paths, including `/api`, `/docs`, `/redoc`, and `/openapi.json`. Allow request bodies of at least 5 MiB for Excel uploads. Restrict access to the container's HTTP port so clients cannot bypass the proxy; for example, if the proxy runs on the same host, change the Compose port mapping to `"127.0.0.1:8081:80"` and proxy to port 8081. Do not expose the internal HTTP port to untrusted networks.
 
 Create the owner against the running container's persistent database:
 
 ```powershell
-docker compose exec -it popquizzle python manage.py create-owner
+docker compose exec -it popquizzle python -m popquizzle.manage create-owner
 ```
 
 For QNAP Container Station, open an interactive terminal in the running PopQuizzle container and run `python -m popquizzle.manage create-owner`, or use the Compose command above on the host. Do not put credentials in the Compose file, environment variables, or shell history.
@@ -126,31 +134,31 @@ For local-only testing without an HTTPS proxy, explicitly set `POPQUIZZLE_SECURE
 
 Questions and quiz history are stored in the `quizly-data` Compose volume and remain when the container is stopped or recreated. The volume key deliberately retains its old name; the actual Docker volume name also depends on the Compose project. A new volume starts with seeded questions, and an existing database is not copied automatically. Avoid `docker compose down -v` unless you intend to delete that data.
 
-To transfer a built image without building on the target device:
+For an offline transfer, export the locally selected platform image:
 
 ```powershell
 docker compose build
 New-Item -ItemType Directory -Force release-assets\qnap | Out-Null
-docker save --output release-assets\qnap\popquizzle-image-1.0.tar popquizzle:1.0
+docker save --output release-assets\qnap\popquizzle-image-1.0.tar ghcr.io/stlcards1985/popquizzle:latest
 ```
 
-Copy `release-assets\qnap\popquizzle-image-1.0.tar` and `compose.yaml` to the target device, then run:
+`docker save` exports only the platform image available locally; it does not preserve the multi-platform manifest. Prefer pulling from GHCR when the target can access the registry. To import the offline image:
 
 ```powershell
 docker load --input release-assets\qnap\popquizzle-image-1.0.tar
 docker compose up -d --no-build
 ```
 
-The target device needs Docker and Compose, a free port 80, and an image compatible with its CPU architecture. Image archives are excluded from Git and must be built or obtained separately; a fresh clone does not contain them. The updated QNAP image is described below. For another architecture, copy the app source and build on the target device instead. To stop the app, run `docker compose down`.
+The target device needs Docker and Compose, a free port 80, and an image compatible with its CPU architecture. Image archives are excluded from Git and are not included in a fresh clone. To stop the app, run `docker compose down`.
 
 ### QNAP Container Station
 
-For an x86-64 QNAP such as the TVS-h874, the separately distributed `popquizzle-qnap-1.0.tar` is a Linux/amd64 image in the traditional Docker archive layout. It includes the 25-second timer. Its image payload is unchanged from the locally tested release image; the archive tag has been updated to 1.0. An isolated upgrade from 0.9 to 1.0 was tested before renumbering. QNAP import has not been verified. Image archives are not included in the Git repository; use an existing copy, obtain one separately if provided, or build from source on a compatible target with `docker compose up -d --build`. Historical QNAP archives 0.2–0.7 were previously removed and are not available; the retained `quizly-image-0.1.tar` is the original Quizly build and lacks the later admin and moderation features. Question packs are separate and are not preloaded.
+Use the [QNAP Compose file](deploy/qnap/compose.qnap.yaml), which references `ghcr.io/stlcards1985/popquizzle:latest`. Container Station or Docker selects the `linux/amd64` or `linux/arm64` image matching the NAS. The TVS-h874 uses `linux/amd64`. The GHCR package must be public for unauthenticated pulls; if it is private, configure registry credentials with a `read:packages` token. The older `popquizzle-qnap-1.0.tar` in `release-assets/qnap/` is an amd64-only archive, not the multi-platform image. The retained `quizly-image-0.1.tar` is the original Quizly build and lacks later admin and moderation features. Question packs are separate and are not preloaded.
 
 #### Upgrade an existing Quizly or PopQuizzle installation
 
 1. Back up the existing database and identify the **actual** volume or bind mount used at `/data`. In Dockhand or Container Station, inspect the existing container's mounts. From a host terminal, `docker inspect <old-container-name> --format '{{range .Mounts}}{{println .Name .Source .Destination}}{{end}}'` also lists them. Record the Docker volume name or the NAS directory mapped to `/data`.
-2. If using the separately obtained archive, import `popquizzle-qnap-1.0.tar` under **Images** in Container Station, tagged `popquizzle:1.0`; wait for the import task to finish. Alternatively, build the image from the source with `docker compose build` on a compatible host.
+2. Pull `ghcr.io/stlcards1985/popquizzle:latest` from the registry in Container Station, or use the Compose file to have Docker pull it. Only use the old tar archive on an amd64 NAS that cannot access GHCR.
 3. Use the updated [QNAP Compose file](deploy/qnap/compose.qnap.yaml) in the existing Dockhand stack or Compose application, preserving any custom ports, environment, mounts, and healthcheck. Recreate the service using the new image; stop the old container before starting the replacement to avoid a port conflict. For a Quizly-era installation, the service is now named `popquizzle`. Remove the old container only after verifying the upgrade; never delete its data volume.
 4. Ensure the new container mounts the **same actual** data storage at `/data`. The `quizly-data` key is intentionally unchanged, but changing the stack/project name creates a different default Docker volume. To use an existing named volume regardless of project name, replace the bottom volume declaration with the following and use the exact name recorded in step 1:
 

@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   popquizzle:
-    image: popquizzle:1.0
+    image: ghcr.io/stlcards1985/popquizzle:latest
     ports:
       - "80:80"
     volumes:

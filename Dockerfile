@@ -8,6 +8,9 @@ COPY app/web/public/ ./public/
 RUN npm run build
 
 FROM python:3.13-slim-bookworm
+LABEL org.opencontainers.image.source="https://github.com/StLCards1985/PopQuizzle-App" \
+      org.opencontainers.image.description="PopQuizzle quiz application" \
+      org.opencontainers.image.licenses="MIT"
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     QUIZLY_DATABASE_URL=sqlite:////data/quizly.db \
