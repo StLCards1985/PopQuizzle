@@ -24,12 +24,12 @@ The `.gitignore` excludes local databases, configuration secrets, dependencies, 
 
 ## Run locally
 
-The commands below assume Windows PowerShell, Python 3.13, Node.js 22, and that your current directory is the parent of the project folder. If your clone has a different name, replace `PopQuizzle App` with that folder name.
+The commands below assume Windows PowerShell, Python 3.13, Node.js 22, and that your current directory is the parent of the project folder. If your clone has a different name, replace `PopQuizzle` with that folder name.
 
 ### API service
 
 ```powershell
-cd "PopQuizzle App\app\api"
+cd "PopQuizzle\app\api"
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
@@ -44,14 +44,14 @@ The API runs at `http://localhost:8000`.
 In a second terminal:
 
 ```powershell
-cd "PopQuizzle App\app\web"
+cd "PopQuizzle\app\web"
 npm ci
 npm run dev
 ```
 
 Open `http://localhost:5173`.
 
-By default, the API creates and seeds `quizly.db` in the PopQuizzle App folder on first startup, regardless of the API process's working directory. The filename is retained from Quizly so existing data remains available. Vite proxies `/api`, `/docs`, `/redoc`, and `/openapi.json` to the API service, so use the app and docs through `http://localhost:5173`. Restart Vite after changing its proxy configuration. Local HTTP development requires `POPQUIZZLE_SECURE_COOKIES=false` in the API process; never use this setting on an exposed deployment.
+By default, the API creates and seeds `quizly.db` in the PopQuizzle folder on first startup, regardless of the API process's working directory. The filename is retained from Quizly so existing data remains available. Vite proxies `/api`, `/docs`, `/redoc`, and `/openapi.json` to the API service, so use the app and docs through `http://localhost:5173`. Restart Vite after changing its proxy configuration. Local HTTP development requires `POPQUIZZLE_SECURE_COOKIES=false` in the API process; never use this setting on an exposed deployment.
 
 ### Tests and build
 

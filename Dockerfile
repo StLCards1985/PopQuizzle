@@ -8,7 +8,7 @@ COPY app/web/public/ ./public/
 RUN npm run build
 
 FROM python:3.13-slim-bookworm
-LABEL org.opencontainers.image.source="https://github.com/StLCards1985/PopQuizzle-App" \
+LABEL org.opencontainers.image.source="https://github.com/StLCards1985/PopQuizzle" \
       org.opencontainers.image.description="PopQuizzle quiz application" \
       org.opencontainers.image.licenses="MIT"
 ENV PYTHONDONTWRITEBYTECODE=1 \
