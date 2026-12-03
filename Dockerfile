@@ -1,7 +1,7 @@
-FROM node:22-bookworm-slim AS web-build
+FROM --platform=$BUILDPLATFORM node:22-bookworm-slim AS web-build
 WORKDIR /build
 COPY app/web/package.json app/web/package-lock.json ./
-RUN npm ci
+RUN npm ci --fetch-retries=5
 COPY app/web/index.html app/web/tsconfig.json app/web/vite.config.ts ./
 COPY app/web/src/ ./src/
 COPY app/web/public/ ./public/
