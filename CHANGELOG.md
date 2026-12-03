@@ -4,6 +4,7 @@ This history is reconstructed from the project conversation, using local dates. 
 
 ## Unreleased
 
+- Fixed container startup when the image's configured database URL is present; project-root resolution is now used only for the local default database path.
 - Moved the application into `app/web` and `app/api`, grouped administration UI and import components under a feature directory, and organized architecture, product, deployment, question-pack, QNAP configuration, and image archive files into dedicated folders.
 - Added a GitHub Actions workflow to publish `ghcr.io/stlcards1985/popquizzle:latest` as a multi-platform Linux image for amd64 and arm64.
 
