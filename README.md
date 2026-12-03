@@ -1,8 +1,13 @@
-# PopQuizzle
-
-PopQuizzle is a responsive quiz application built with React, TypeScript, Vite, FastAPI, and SQLite.
-
-**Current release: 1.0**
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="app/web/public/brand/favicon-dark.svg">
+    <img src="app/web/public/brand/favicon-light.svg" alt="PopQuizzle P logo" width="96">
+  </picture>
+  <h1>PopQuizzle</h1>
+  <p>A responsive quiz app built with React, TypeScript, Vite, FastAPI, and SQLite.</p>
+  <p><strong>Current release: 1.0</strong></p>
+  <img src="docs/images/popquizzle-home.png" alt="Screenshot of the PopQuizzle home page" width="100%">
+</div>
 
 See [CHANGELOG.md](CHANGELOG.md) for the project's history.
 
